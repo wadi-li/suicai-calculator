@@ -57,7 +57,7 @@
 
 ## Сборка и публикация
 
-GitHub Pages публикует ветку `main`. Точка входа в корне ведёт в [`web/`](web/), где лежит веб-калькулятор. Актуальный APK загружается из релиза GitHub. Предыдущее состояние проекта доступно по ссылке на [коммит 2e3ce84](https://github.com/wadi-li/suicai-calculator/tree/2e3ce8413617c718032d7f2620efc0b5e2506d34).
+GitHub Pages публикует ветку `main`. Точка входа в корне ведёт в [`web/`](web/), где лежит веб-калькулятор. Актуальный APK загружается из релиза GitHub.
 
 Для сборки Android нужны Linux, JDK 17, Android SDK Platform 34, Build Tools 34.0.0 и `zip`. Сценарий [`android/build.sh`](android/build.sh) собирает APK без Gradle и берёт страницу калькулятора из автономной версии.
 
