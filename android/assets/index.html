@@ -161,7 +161,7 @@ footer{border-top:1px solid var(--border);color:var(--faint);font-size:var(--tex
 .wadi-support-grid{display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:clamp(1rem,3vw,2rem);align-items:start}
 .wadi-support-bank{padding:1rem;border:1px solid var(--wd-line);border-radius:.625rem;text-align:center}
 .wadi-support-bank img{display:block;width:min(100%,240px);max-width:100%;height:auto;margin:0 auto .65rem;background:#fff}
-.wadi-support a{display:inline-block;padding:.35rem;color:var(--wd-accent);font-weight:650;text-decoration:underline;text-underline-offset:.15em}
+.wadi-support .support-action{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.4rem 1rem;border-radius:.625rem;background:#D4AF37;color:#242018;font-weight:650;text-decoration:none}
 .wadi-support a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:680px){.wadi-support-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{.wadi-support{display:none!important}}
@@ -575,21 +575,46 @@ const CITIES=[
  ['Стамбул',41.008,28.978,3,'Europe/Istanbul'],['Тель-Авив',32.085,34.782,2,'Asia/Jerusalem'],['Дубай',25.205,55.271,4,'Asia/Dubai'],['Нью-Йорк',40.713,-74.006,-5,'America/New_York'],['Лос-Анджелес',34.052,-118.244,-8,'America/Los_Angeles'],
  ['Другое (ввести вручную)',null,null,null,null]
 ];
+// Preserve the numeric city IDs used in old backups.
 const CITY_OLD=CITIES.map(c=>c[0]);
+CITIES.push(
+ ['Анадырь',64.734,177.510,12,'Asia/Anadyr'],
+ ['Билибино',68.055,166.438,12,'Asia/Anadyr'],
+ ['Улан-Удэ',51.826,107.600,8,'Asia/Irkutsk'],
+ ['Уссурийск',43.805,131.957,10,'Asia/Vladivostok'],
+ ['Норильск',69.353,88.203,7,'Asia/Krasnoyarsk'],
+ ['Комсомольск-на-Амуре',50.550,137.010,10,'Asia/Vladivostok'],
+ ['Южно-Сахалинск',46.954,142.737,11,'Asia/Sakhalin'],
+ ['Петропавловск-Камчатский',53.044,158.651,12,'Asia/Kamchatka'],
+ ['Магадан',59.557,150.804,11,'Asia/Magadan'],
+ ['Якутск',62.033,129.733,9,'Asia/Yakutsk'],
+ ['Львов',49.838,24.023,2,'Europe/Kyiv'],
+ ['Одесса',46.486,30.743,2,'Europe/Kyiv'],
+ ['Донецк',48.023,37.802,3,'Donetsk'],
+ ['Севастополь',44.608,33.521,3,'Europe/Simferopol']
+);
 CITIES.sort((a,b)=>a[1]==null?1:b[1]==null?-1:a[0].localeCompare(b[0],'ru'));
 const cityBy=v=>CITIES.find(c=>c[0]===v)||(/^\d+$/.test(String(v))?CITIES.find(c=>c[0]===CITY_OLD[+v]):null)||null;
 const cityVal=v=>{const c=cityBy(v);return c?c[0]:'Москва';};
 /* ================= time zones (IANA via built-in Intl, offline) ================= */
 const TZ_OK=(()=>{try{new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Moscow'});return true;}catch(e){return false;}})();
 const ZONES=(()=>{let z=[];try{z=Intl.supportedValuesOf('timeZone');}catch(e){}const own=CITIES.map(c=>c[4]).filter(Boolean);return[...new Set([...own,...z])].sort();})();
+const KYIV_OK=(()=>{try{new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Kyiv'});return true;}catch(e){return false;}})();
 const _fmtCache={};
 function zoneOffsetAtUTC(zone,ms){
+  if(zone==='Europe/Kyiv'&&!KYIV_OK)zone='Europe/Kiev';
   const f=_fmtCache[zone]||(_fmtCache[zone]=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}));
   const o={};f.formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);
   const asUTC=Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second);
   return(asUTC-ms)/3600000;
 }
 function zoneOffsetLocal(zone,dateISO,timeStr){
+  // Donetsk has no separate IANA zone and kept UTC+3 at the October 2014 transition.
+  if(zone==='Donetsk'){
+    const local=dateISO+'T'+(timeStr||'12:00');
+    if(local>='2014-10-26T03:00')return 3;
+    zone='Europe/Kyiv';
+  }
   const [y,m,d]=dateISO.split('-').map(Number);const [hh,mm]=(timeStr||'12:00').split(':').map(Number);
   const wall=Date.UTC(y,m-1,d,hh||0,mm||0);let off=zoneOffsetAtUTC(zone,wall);off=zoneOffsetAtUTC(zone,wall-off*3600000);
   return Math.round(off*100)/100;
@@ -616,9 +641,9 @@ function applyAutoTz(){
     const t=$('#pNoTime').checked?'12:00':$('#pTime').value;const off=zoneOffsetLocal(zone,date,t);
     const [y]=date.split('-').map(Number);const jan=zoneOffsetLocal(zone,y+'-01-15','12:00'),jul=zoneOffsetLocal(zone,y+'-07-15','12:00');
     $('#pTz').value=off;
-    const dst=jan!==jul?(off===Math.max(jan,jul)?' — действовало летнее время':' — зимнее (стандартное) время'):'';
+    const dst=(zone!=='Donetsk'||y!=='2014')&&jan!==jul?(off===Math.max(jan,jul)?' — действовало летнее время':' — зимнее (стандартное) время'):'';
     $('#tzHint').textContent=`На момент рождения: ${fmtOff(off)} (${zone})${dst}.`;
-  }catch(e){$('#tzHint').textContent='Не удалось определить смещение для этого пояса — укажите вручную.';}
+  }catch(e){$('#pTz').readOnly=false;$('#tzHint').textContent='Не удалось определить смещение для этого пояса. Выберите другой пояс или отключите автоопределение и укажите UTC вручную.';}
 }
 
 /* ================= profile ================= */
@@ -1052,11 +1077,11 @@ function loadPerson(id){
 }
 function renderPeople(){
   const cur=P?PEOPLE.find(p=>p.date===P.date&&p.name===P.name):null;
-  $('#savedList').innerHTML=PEOPLE.length?PEOPLE.map(p=>`<span class="person${cur&&cur.id===p.id?' cur':''}"><button data-load="${p.id}" title="Загрузить профиль">${esc(p.name)} <span class="hint mono">${fmtD(parseISO(p.date))}</span></button><button class="del" data-del="${p.id}" aria-label="Удалить профиль ${esc(p.name)}">×</button></span>`).join(''):'<span class="hint">Пока нет сохранённых профилей.</span>';
+  $('#savedList').innerHTML=PEOPLE.length?PEOPLE.map(p=>`<span class="person${cur&&cur.id===p.id?' cur':''}"><button data-load="${esc(p.id)}" title="Загрузить профиль">${esc(p.name)} <span class="hint mono">${fmtD(parseISO(p.date))}</span></button><button class="del" data-del="${esc(p.id)}" aria-label="Удалить профиль ${esc(p.name)}">×</button></span>`).join(''):'<span class="hint">Пока нет сохранённых профилей.</span>';
   $('#savedList').querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>loadPerson(b.dataset.load));
   $('#savedList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=PEOPLE.find(x=>x.id===b.dataset.del);if(p&&confirm('Удалить профиль «'+p.name+'»?')){PEOPLE=PEOPLE.filter(x=>x.id!==p.id);savePeople();renderPeople();}});
   const sel=$('#bSaved'),v=sel.value;
-  sel.innerHTML='<option value="">— ввести вручную —</option>'+PEOPLE.map(p=>`<option value="${p.id}">${esc(p.name)} · ${fmtD(parseISO(p.date))}</option>`).join('');
+  sel.innerHTML='<option value="">— ввести вручную —</option>'+PEOPLE.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${fmtD(parseISO(p.date))}</option>`).join('');
   if(PEOPLE.some(p=>p.id===v))sel.value=v;
   renderGroup();
 }
@@ -1093,7 +1118,7 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
 });
 // city select
 $('#pCity').innerHTML=CITIES.map(c=>`<option value="${esc(c[0])}">${esc(c[0])}</option>`).join('');
-$('#pZone').innerHTML='<option value="">— не выбран —</option>'+ZONES.map(z=>`<option value="${z}">${z.replace(/_/g,' ')}</option>`).join('');
+$('#pZone').innerHTML='<option value="">— не выбран —</option>'+ZONES.map(z=>`<option value="${z}">${z==='Donetsk'?'Донецк (историческое смещение)':z.replace(/_/g,' ')}</option>`).join('');
 $('#pCity').onchange=()=>{const c=cityBy($('#pCity').value);if(!c)return;if(c[1]!=null){$('#pLat').value=c[1];$('#pLon').value=c[2];$('#pTz').value=c[3];if(c[4])$('#pZone').value=c[4];}};
 $('#pNoTime').onchange=()=>{$('#pTime').disabled=$('#pNoTime').checked;};
 $('#calcBtn').onclick=()=>{renderProfile();lastDays=[];lastTravel=null;renderPeople();};
