@@ -5,7 +5,7 @@
 [**Открыть калькулятор в браузере**](https://wadi-li.github.io/suicai-calculator/web/)
 
 <p align="center">
-  <a href="https://github.com/wadi-li/suicai-calculator/releases/download/v1.4/Suicai-1.4.apk"><img src=".github/download-apk.svg" width="180" height="54" alt="Скачать APK для Android, версия 1.4"></a>
+  <a href="https://github.com/wadi-li/suicai-calculator/releases/download/v1.5/Suicai-1.5.apk"><img src=".github/download-apk.svg" width="180" height="54" alt="Скачать APK для Android, версия 1.5"></a>
   <a href="https://github.com/wadi-li/suicai-calculator/archive/refs/heads/main.zip"><img src=".github/download-zip.svg" width="180" height="54" alt="Скачать ZIP с исходниками и автономным HTML"></a>
   <a href="#поддержать-разработку"><img src=".github/support.svg" width="180" height="54" alt="Поддержать разработку"></a>
 </p>
@@ -14,11 +14,13 @@
 | --- | --- | --- |
 | Веб | Откройте [калькулятор на GitHub Pages](https://wadi-li.github.io/suicai-calculator/web/). | В памяти вкладки до перезагрузки страницы. |
 | Автономный HTML | Распакуйте ZIP и откройте [`offline/suicai-calculator.html`](offline/suicai-calculator.html) в браузере. Расчёты работают без интернета. | В локальном хранилище браузера, если оно доступно для открытого файла. |
-| Android 1.4 | Скачайте APK из [релиза v1.4](https://github.com/wadi-li/suicai-calculator/releases/tag/v1.4) и откройте его на устройстве с Android 7.0 или новее. | На устройстве в данных приложения. |
+| Android 1.5 | Скачайте APK из [релиза v1.5](https://github.com/wadi-li/suicai-calculator/releases/tag/v1.5) и откройте его на устройстве с Android 7.0 или новее. | На устройстве в данных приложения. |
 
 Чтобы перенести профили или сохранить их перед очисткой хранилища, воспользуйтесь кнопками «Сохранить копию данных» и «Загрузить копию». Файл JSON содержит введённые имена, даты и другие параметры.
 
-**Переход с Android 1.3.** У версии 1.4 новый ключ подписи. В 1.3 нажмите «Сохранить копию данных», затем удалите 1.3, установите 1.4 и загрузите копию. Для первой установки достаточно открыть APK.
+**Обновление с Android 1.4.** Откройте APK 1.5 поверх установленной версии. Подпись совпадает, профили сохраняются.
+
+**Переход с Android 1.3.** В 1.3 нажмите «Сохранить копию данных», затем удалите 1.3, установите 1.5 и загрузите копию. Для первой установки достаточно открыть APK.
 
 ## Возможности
 
@@ -35,7 +37,7 @@
 
 При выборе города калькулятор подставляет координаты и определяет смещение UTC на момент рождения. Исторические данные берутся из [базы IANA](https://www.iana.org/time-zones), встроенной в браузер или Android WebView. Для Донецка учитывается переход на UTC+3 26 октября 2014 года. Для произвольных координат калькулятор предлагает пояс ближайшего города из списка. При необходимости выберите пояс или введите смещение вручную.
 
-Расширенный список доступен в веб-версии, автономном HTML и Android 1.4. В актуальных исходниках форма рождения показывает город или введённые координаты на карте мира. Карта работает офлайн и использует [контуры суши Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/).
+Расширенный список доступен в веб-версии, автономном HTML и Android 1.5. Форма рождения показывает город или введённые координаты на карте мира. Карта работает офлайн и использует [контуры суши Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/).
 
 ### Граница суток
 
@@ -65,9 +67,9 @@ export ANDROID_SDK_ROOT=/путь/к/android-sdk
 bash android/build.sh
 ```
 
-По умолчанию создаётся `android/suicai-unsigned.apk`. Для подписанной сборки задайте `SUICAI_KEYSTORE`, `SUICAI_KEY_ALIAS`, `SUICAI_STORE_PASSWORD` и `SUICAI_KEY_PASSWORD` перед запуском. Результат сохраняется в `android/suicai.apk`. Для установки поверх APK 1.3 потребуется тот же ключ подписи. Перед переустановкой с другим ключом сохраните копию профилей.
+По умолчанию создаётся `android/suicai-unsigned.apk`. Для подписанной сборки задайте `SUICAI_KEYSTORE`, `SUICAI_KEY_ALIAS`, `SUICAI_STORE_PASSWORD` и `SUICAI_KEY_PASSWORD` перед запуском. Результат сохраняется в `android/suicai.apk`. Для установки поверх APK 1.4 или 1.5 потребуется ключ подписи опубликованной версии. Перед переустановкой с другим ключом сохраните копию профилей.
 
-Контрольная сумма SHA-256 приведена в описании [релиза 1.4](https://github.com/wadi-li/suicai-calculator/releases/tag/v1.4).
+Контрольная сумма SHA-256 приведена в описании [релиза 1.5](https://github.com/wadi-li/suicai-calculator/releases/tag/v1.5).
 
 ## Методика и безопасность
 
