@@ -15,10 +15,12 @@ command -v javac >/dev/null
 command -v zip >/dev/null
 
 rm -rf build
-mkdir -p build/res build/classes build/dex
+mkdir -p build/res build/classes build/dex build/assets build/gen
+# Reuse the offline page and omit its browser-only support link.
+sed '/<!-- browser-only -->/s/.*//' ../offline/suicai-calculator.html > build/assets/index.html
 "$BT/aapt2" compile --dir res -o build/res/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml \
-  -A assets --java build/gen build/res/res.zip --min-sdk-version 24 --target-sdk-version 34
+  -A build/assets --java build/gen build/res/res.zip --min-sdk-version 24 --target-sdk-version 34
 mapfile -d '' sources < <(find src build/gen -name '*.java' -print0)
 javac -source 8 -target 8 -encoding UTF-8 -classpath "$JAR" -d build/classes "${sources[@]}"
 mapfile -d '' classes < <(find build/classes -name '*.class' -print0)
